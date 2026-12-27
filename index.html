@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10141c">
+  <meta
+    name="description"
+    content="Battery Health Monitor is a Python desktop app for live battery status, health, and usage history."
+  >
+  <title>Battery Health Monitor</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #10141c;
+      color: #f3f6fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --panel: #191f2b;
+      --muted: #9ba8ba;
+      --accent: #56d6a3;
+      --line: #303a49;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 80% 8%, rgb(86 214 163 / 10%), transparent 32rem),
+        #10141c;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .shell {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    header {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgb(155 168 186 / 15%);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: #f3f6fb;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 15px;
+      border: 2px solid var(--accent);
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .brand-mark::before {
+      content: "";
+      position: absolute;
+      inset: 3px 7px 3px 3px;
+      border-radius: 1px;
+      background: var(--accent);
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: 3px;
+      width: 3px;
+      height: 5px;
+      border-radius: 0 2px 2px 0;
+      background: var(--accent);
+    }
+
+    nav {
+      display: flex;
+      gap: 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    nav a {
+      text-decoration: none;
+    }
+
+    nav a:hover,
+    .text-link:hover {
+      color: var(--accent);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+      gap: 48px;
+      align-items: center;
+      padding: 92px 0 78px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 620px;
+      margin: 17px 0 18px;
+      font-size: clamp(38px, 6vw, 62px);
+      letter-spacing: -0.055em;
+      line-height: 1.06;
+    }
+
+    .intro {
+      max-width: 540px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 17px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: #f3f6fb;
+      font-size: 13px;
+      font-weight: 650;
+      text-decoration: none;
+      transition: transform 120ms ease, border-color 120ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #10141c;
+    }
+
+    .visual {
+      min-height: 260px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(145deg, #1c2631, #151b25);
+      box-shadow: 0 25px 70px rgb(0 0 0 / 20%);
+    }
+
+    .battery-illustration {
+      width: min(220px, 72%);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgb(86 214 163 / 24%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgb(86 214 163 / 12%), transparent 68%);
+    }
+
+    .battery-illustration svg {
+      width: 104px;
+      height: 104px;
+      color: var(--accent);
+    }
+
+    .features {
+      padding: 0 0 74px;
+    }
+
+    .section-heading {
+      margin: 0 0 21px;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .feature {
+      min-height: 142px;
+      padding: 21px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgb(25 31 43 / 78%);
+    }
+
+    .feature h3 {
+      margin: 0 0 9px;
+      font-size: 14px;
+    }
+
+    .feature p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .setup {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 32px;
+      align-items: start;
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    .setup h2 {
+      margin: 0 0 10px;
+      font-size: 21px;
+    }
+
+    .setup p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    pre {
+      overflow-x: auto;
+      margin: 0;
+      padding: 17px 19px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #10141c;
+      color: #d8e2ef;
+      font: 13px/1.8 Consolas, "Courier New", monospace;
+    }
+
+    .text-link {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .source-links {
+      margin-top: 14px;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 60px;
+      padding: 21px 0 28px;
+      border-top: 1px solid rgb(155 168 186 / 15%);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding: 65px 0 55px;
+      }
+
+      .visual {
+        min-height: 220px;
+      }
+
+      .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .setup {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .shell {
+        width: min(100% - 28px, 1080px);
+      }
+
+      nav {
+        gap: 13px;
+        font-size: 12px;
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="#" aria-label="Battery Health Monitor home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>BATTERY HEALTH MONITOR</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#setup">Get started</a>
+        <a href="README.md">Documentation</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <div class="eyebrow">Python desktop application</div>
+          <h1 id="page-title">Know your battery. Protect your runtime.</h1>
+          <p class="intro">
+            Monitor real battery readings from your device with a clean desktop
+            dashboard built with Python, Tkinter, psutil, and Matplotlib.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="#setup">Run the application</a>
+            <a class="button" href="README.md">Read the documentation</a>
+          </div>
+        </div>
+        <div class="visual" aria-hidden="true">
+          <div class="battery-illustration">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="19" y="31" width="57" height="38" rx="7" stroke="currentColor" stroke-width="4"/>
+              <path d="M78 42h5a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-5" stroke="currentColor" stroke-width="4"/>
+              <path d="M48 36 36 52h11l-4 12 17-20H48l5-8Z" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="features" id="features" aria-labelledby="features-title">
+        <h2 class="section-heading" id="features-title">A clearer view of battery health</h2>
+        <div class="feature-grid">
+          <article class="feature">
+            <h3>Live power status</h3>
+            <p>See current charge, charging state, and remaining-time estimates reported by your operating system.</p>
+          </article>
+          <article class="feature">
+            <h3>Capacity health</h3>
+            <p>View battery health when full-charge and design-capacity information is available on your platform.</p>
+          </article>
+          <article class="feature">
+            <h3>Usage history</h3>
+            <p>Follow charge changes in a live graph and export collected readings as a CSV report.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="setup" id="setup" aria-labelledby="setup-title">
+        <div>
+          <h2 id="setup-title">Get started</h2>
+          <p>
+            Open this project folder in VS Code and run the commands in its
+            terminal. The interactive dashboard is the Python desktop app;
+            this page is its project overview.
+          </p>
+          <p class="source-links">
+            <a class="text-link" href="battery_health_monitor/dashboard.py">View dashboard source</a>
+            &nbsp;·&nbsp;
+            <a class="text-link" href="requirements.txt">Dependencies</a>
+          </p>
+        </div>
+        <pre><code>pip install -r requirements.txt
+python main.py</code></pre>
+      </section>
+    </main>
+
+    <footer>
+      <span>Battery Health Monitoring Software Using Python</span>
+      <span>Live data is read by the desktop app from the host operating system.</span>
+    </footer>
+  </div>
+</body>
+</html>
